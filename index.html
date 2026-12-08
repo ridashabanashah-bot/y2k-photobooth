@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Y2K Photobooth</title>
+<meta name="claude:search" content="A photo strip booth for a tablet: pick one of two Y2K-themed strip frames, take three photos with a countdown or the device camera, and get a finished strip to save or share. It looks like a glittery pink and aqua early-2000s party booth.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful party booth, quick for a queue of guests
+   IDEA: the Y2K throwback strip itself: glitter, aqua sequins, hot pink tags
+   PICTURE: the chosen strip, full height, filling with photos as they are taken
+   COLOUR and TYPE: hot pink #ff2d9b, aqua #8fe3e6, deep ink #1b0f2e; Silkscreen + DM Sans
+   LAYOUT: strip centred; frame picker and controls beside it (landscape) or below (portrait) */
+:root{color-scheme:light dark;--bg:light-dark(#8fe3e6,#16263a);--ink:light-dark(#1b0f2e,#f4f8ff);--pink:#ff2d9b;--card:light-dark(#ffffffcc,#0d1828cc);--line:light-dark(#1b0f2e22,#ffffff26);--soft:light-dark(#4a3a63,#b9c8e0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;
+ background:radial-gradient(circle at 20% 15%,#ff2d9b55,transparent 40%),radial-gradient(circle at 85% 80%,#ff2d9b44,transparent 45%),
+ radial-gradient(circle,#ffffff55 0 2px,transparent 3px) 0 0/18px 18px,var(--bg);
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:14px;padding:16px max(3vw,14px)}
+.stage{display:grid;place-items:center;min-height:0;height:100%}
+.strip{position:relative;height:100%;max-width:100%;aspect-ratio:1/3;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 0 0 4px #fff,0 0 0 7px var(--pink),0 24px 50px #1b0f2e55}
+.slot{position:absolute;overflow:hidden;background:#f1eef6;display:grid;place-items:center;color:#7a6a92;font:12px Silkscreen,monospace;text-align:center}
+.slot video,.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.slot.next{background:#ffe3f1}
+.mirror{transform:scaleX(-1)}
+.strip>.frame,.strip>.result{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.strip>.result{pointer-events:auto;-webkit-touch-callout:default}
+.count{position:absolute;inset:0;display:grid;place-items:center;font:clamp(60px,12vh,140px)/1 Silkscreen,monospace;color:#fff;text-shadow:4px 4px 0 var(--pink);pointer-events:none}
+.count span{animation:pop 1s ease-out}
+@keyframes pop{from{transform:scale(1.6);opacity:0}30%{opacity:1}to{transform:scale(.9)}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .5s ease-out}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+.side{display:grid;gap:14px;align-content:center;justify-items:center}
+h1{font:400 clamp(24px,3.4vw,40px)/1.05 Silkscreen,monospace;margin:0;color:var(--pink);text-shadow:2px 2px 0 #fff;text-align:center}
+.status{margin:0;text-align:center;font-weight:600;min-height:1.5em}
+.picker{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.pick{background:var(--card);border:3px solid transparent;border-radius:14px;padding:8px;display:grid;gap:6px;justify-items:center;cursor:pointer;color:var(--ink);font:600 14px "DM Sans",sans-serif;min-height:44px}
+.pick img{height:120px;aspect-ratio:1/3;border-radius:4px}
+.pick[aria-pressed=true]{border-color:var(--pink);box-shadow:0 0 0 3px #fff}
+.pick:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.controls{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+button{font:700 16px/1 "DM Sans",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;min-height:48px;padding:0 20px;cursor:pointer}
+.shutter{width:104px;height:104px;border-radius:50%;padding:0;background:radial-gradient(circle at 38% 32%,#ff9ccc,var(--pink) 60%,#c0006a);border:6px solid #fff;color:#fff;font:15px Silkscreen,monospace;box-shadow:0 8px 24px #ff2d9b88}
+.shutter:active{transform:scale(.95)}
+.primary{background:var(--pink);color:#fff;border-color:transparent}
+.opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px}
+.opts button{min-height:44px;padding:0 14px;font-size:14px}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{font-size:14px;color:var(--soft);text-align:center;margin:0;max-width:34em}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b0f2ee6;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+.hide{display:none!important}
+@media (orientation:landscape) and (min-width:700px){.app{grid-template-columns:minmax(0,1fr) minmax(300px,420px);grid-template-rows:minmax(0,1fr)}}
+@media (orientation:portrait),(max-width:699px){.pick img{height:84px}h1{display:none}.side{gap:10px}}
+@media (prefers-reduced-motion:reduce){.count span,.flash.go{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage">
+    <div class="strip" id="strip">
+      <div id="slots"></div>
+      <img id="frame" class="frame" alt="">
+      <img id="result" class="result hide" alt="Your finished photo strip">
+      <div class="count" id="count" aria-live="assertive"></div>
+      <div class="flash" id="flash"></div>
+    </div>
+  </div>
+  <div class="side">
+    <h1>Y2K Photobooth</h1>
+    <div class="picker" id="picker" role="group" aria-label="Choose a frame"></div>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="controls">
+      <button class="shutter" id="shutter" aria-label="Take photos">Start</button>
+      <button class="primary hide" id="saveBtn">Save strip</button>
+      <button class="hide" id="shareBtn">Share</button>
+      <button class="hide" id="againBtn">New strip</button>
+    </div>
+    <div class="opts hide" id="opts">
+      <span>Countdown</span><span id="countSeg" class="opts"></span>
+      <button id="flipCam">Switch camera</button>
+    </div>
+    <p class="note" id="note"></p>
+  </div>
+</div>
+<input type="file" id="camIn" accept="image/*" capture="user" class="hide">
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* Frames: to add one, put a PNG/WebP strip beside this page and list its photo windows in pixels [x, y, width, height] */
+const FRAMES=[
+  {id:'pink',name:'Pink sparkle',src:'y2k-pink.webp',w:600,h:1800,slots:[[81,300,438,375],[81,713,438,374],[81,1124,438,375]]},
+  {id:'sky',name:'Blue sky',src:'y2k-sky.webp',w:600,h:1800,slots:[[81,300,438,375],[81,713,438,374],[81,1124,438,375]]}
+];
+const FALLBACK_NOTE='Each tap opens the iPad camera. Take the photo, tap Use Photo, and it drops into the strip. Tap a photo in the strip to retake it.';
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const imgs={};
+let frame=FRAMES.find(f=>f.id===store.get('pb-frame'))||FRAMES[0];
+let shots=[],stream=null,video=null,facing='user',countSecs=+(store.get('pb-count')||3),busy=false,downloads=null,lastBlob=null,retake=-1;
+const PAD=6;
+
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),3200)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+const nextSlot=()=>{for(let i=0;i<frame.slots.length;i++)if(!shots[i])return i;return -1};
+const isDone=()=>nextSlot()<0;
+
+$('picker').innerHTML=FRAMES.map(f=>`<button class="pick" data-id="${f.id}" aria-pressed="${f===frame}"><img src="${f.src}" alt="">${f.name}</button>`).join('');
+$('picker').onclick=async e=>{const b=e.target.closest('.pick');if(!b||busy)return;frame=FRAMES.find(f=>f.id===b.dataset.id);store.set('pb-frame',frame.id);
+  for(const x of $('picker').children)x.setAttribute('aria-pressed',x===b);
+  if(isDone())await finish();else render()};
+
+function render(){
+  $('frame').src=frame.src;
+  const pct=(v,t)=>(v/t*100)+'%',next=nextSlot();
+  $('slots').innerHTML=frame.slots.map((s,i)=>`<div class="slot${i===next&&!stream?' next':''}" data-i="${i}" style="left:${pct(s[0]-PAD,frame.w)};top:${pct(s[1]-PAD,frame.h)};width:${pct(s[2]+2*PAD,frame.w)};height:${pct(s[3]+2*PAD,frame.h)}">${shots[i]?'':'Photo '+(i+1)}</div>`).join('');
+  frame.slots.forEach((s,i)=>{if(shots[i]){const im=document.createElement('img');im.src=shots[i].url;im.alt='Photo '+(i+1);$('slots').children[i].appendChild(im)}});
+  if(stream&&next>=0)$('slots').children[next].appendChild(liveVideo());
+  $('status').textContent=next<0?'Your strip is ready!':shots.some(Boolean)?`Photo ${next+1} of ${frame.slots.length}`:`${frame.slots.length} photos per strip. Tap Start when you're ready.`;
+}
+function liveVideo(){
+  if(!video){video=document.createElement('video');video.muted=true;video.autoplay=true;video.setAttribute('playsinline','')}
+  if(video.srcObject!==stream)video.srcObject=stream;video.className=facing==='user'?'mirror':'';video.play().catch(()=>{});return video;
+}
+
+async function startCam(){
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+    try{if(stream)stream.getTracks().forEach(t=>t.stop());
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1440}},audio:false});
+    }catch(e){stream=null}
+  }
+  $('opts').classList.toggle('hide',!stream);
+  $('note').textContent=stream?'':FALLBACK_NOTE;
+  render();
+}
+$('flipCam').onclick=async()=>{if(busy)return;facing=facing==='user'?'environment':'user';await startCam()};
+$('countSeg').innerHTML=[0,3,5,10].map(n=>`<button data-n="${n}" aria-pressed="${n===countSecs}">${n?n+'s':'Off'}</button>`).join('');
+$('countSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;countSecs=+b.dataset.n;store.set('pb-count',countSecs);
+  for(const x of $('countSeg').children)x.setAttribute('aria-pressed',x===b)};
+
+function grabVideo(){
+  const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;const g=c.getContext('2d');
+  if(facing==='user'){g.translate(c.width,0);g.scale(-1,1)}g.drawImage(video,0,0);
+  return new Promise(r=>c.toBlob(b=>r({blob:b,url:URL.createObjectURL(b)}),'image/jpeg',.92));
+}
+async function runLive(){
+  busy=true;setButtons();
+  try{
+    for(let i=nextSlot();i>=0;i=nextSlot()){
+      render();
+      for(let n=countSecs;n>0;n--){$('count').innerHTML=`<span>${n}</span>`;await sleep(1000)}
+      $('count').innerHTML='';const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+      shots[i]=await grabVideo();await sleep(700);
+    }
+  }finally{busy=false}
+  await finish();
+}
+$('shutter').onclick=()=>{if(busy)return;
+  if(stream&&video&&video.videoWidth)return runLive();
+  retake=-1;$('camIn').click()};
+$('slots').onclick=e=>{const s=e.target.closest('.slot');if(!s||busy||stream||lastBlob)return;retake=+s.dataset.i;$('camIn').click()};
+$('camIn').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const i=retake>=0?retake:nextSlot();if(i<0)return;
+  shots[i]={blob:f,url:URL.createObjectURL(f)};render();setButtons();
+  if(isDone())await finish();
+};
+
+async function finish(){
+  const fr=imgs[frame.src]||(imgs[frame.src]=await loadImg(frame.src));
+  const c=document.createElement('canvas');c.width=frame.w;c.height=frame.h;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+  for(let i=0;i<frame.slots.length;i++){
+    const [x,y,w,h]=frame.slots[i].map((v,k)=>k<2?v-PAD:v+2*PAD);const im=await loadImg(shots[i].url);
+    const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;
+    g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(im,x+(w-dw)/2,y+(h-dh)*.35,dw,dh);g.restore();
+  }
+  g.drawImage(fr,0,0,c.width,c.height);
+  lastBlob=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));
+  $('result').src=URL.createObjectURL(lastBlob);$('result').classList.remove('hide');
+  render();setButtons();
+}
+function setButtons(){
+  const done=!!lastBlob;
+  $('shutter').classList.toggle('hide',done||busy);
+  $('saveBtn').classList.toggle('hide',!done);$('againBtn').classList.toggle('hide',!done);
+  $('shareBtn').classList.toggle('hide',!done||!canShare());
+  $('picker').classList.toggle('hide',busy);
+  $('shutter').textContent=shots.some(Boolean)?'Next':'Start';
+  if(done&&!downloads)$('note').textContent='Press and hold the strip to save it to Photos.';
+}
+function stamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())}
+function canShare(){try{return !downloads&&!!lastBlob&&!!navigator.canShare&&navigator.canShare({files:[new File([lastBlob],'s.jpg',{type:'image/jpeg'})]})}catch(e){return false}}
+$('saveBtn').onclick=async()=>{
+  const name='y2k-strip-'+stamp()+'.jpg';
+  if(downloads){try{await downloads.save({filename:name,data:lastBlob});toast('Saved')}
+    catch(e){toast(e&&e.code==='declined'?'Not saved':'Could not save here. Press and hold the strip instead.')}return}
+  const a=document.createElement('a');a.href=$('result').src;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  toast('If nothing happened, press and hold the strip to save it');
+};
+$('shareBtn').onclick=async()=>{try{await navigator.share({files:[new File([lastBlob],'y2k-strip.jpg',{type:'image/jpeg'})]})}
+  catch(e){if(e.name!=='AbortError'){$('shareBtn').classList.add('hide');toast('Sharing is not available here')}}};
+$('againBtn').onclick=()=>{shots=[];lastBlob=null;$('result').removeAttribute('src');$('result').classList.add('hide');
+  $('note').textContent=stream?'':FALLBACK_NOTE;render();setButtons()};
+
+render();setButtons();startCam().then(setButtons);
+if(window.claude&&window.claude.use){window.claude.use('downloads').then(d=>{downloads=d;setButtons()}).catch(()=>{})}
+}
+</script>
+</body>
+</html>
